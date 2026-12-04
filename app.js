@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s),KEY='carte-v1';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch{}
 if(!S||!Array.isArray(S.cards))S={cards:[],cur:0};
-const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch{return false}};
 const COL=['#4f46e5,#7c3aed','#0ea5e9,#2563eb','#10b981,#047857','#f43f5e,#be123c','#334155,#0f172a'];
 const year=()=>{const d=new Date(),y=d.getFullYear(),s=d.getMonth()>=7?y:y-1;return s+'–'+(s+1)};
 
@@ -82,21 +82,38 @@ async function resizeProfilePhoto(file){
       reader.readAsDataURL(file);
     });
   }
-  const bitmap=await createImageBitmap(file);
-  const size=512,scale=Math.min(size/bitmap.width,size/bitmap.height,1);
+  let bitmap,width,height;
+  if('createImageBitmap' in window){
+    bitmap=await createImageBitmap(file);
+    width=bitmap.width;height=bitmap.height;
+  }else{
+    bitmap=await new Promise((resolve,reject)=>{
+      const image=new Image(),url=URL.createObjectURL(file);
+      image.onload=()=>resolve({image,url});
+      image.onerror=()=>reject(Error('Image illisible.'));
+      image.src=url;
+    });
+    width=bitmap.image.naturalWidth;height=bitmap.image.naturalHeight;
+  }
+  const size=512,scale=Math.min(size/width,size/height,1);
   const canvas=document.createElement('canvas');
-  canvas.width=Math.max(1,Math.round(bitmap.width*scale));
-  canvas.height=Math.max(1,Math.round(bitmap.height*scale));
-  canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);
+  canvas.width=Math.max(1,Math.round(width*scale));
+  canvas.height=Math.max(1,Math.round(height*scale));
+  canvas.getContext('2d').drawImage(bitmap.image||bitmap,0,0,canvas.width,canvas.height);
+  if(bitmap.url)URL.revokeObjectURL(bitmap.url);
   return canvas.toDataURL('image/jpeg',.82);
 }
-f.addEventListener('submit',e=>{
+let profilePhotoPending=Promise.resolve();
+f.addEventListener('submit',async e=>{
   if(e.submitter?.value!=='ok')return;
+  e.preventDefault();
   const c={};FIELDS.forEach(k=>c[k]=f[k].value.trim());c.col=+f.col.value;
+  try{await profilePhotoPending}catch(error){return alert(error.message||'Photo illisible.')}
   c.photo=f.dataset.photo||'';
   try{elems(c.type,c.code)}catch(x){e.preventDefault();return alert(x.message)}
   if(f.dataset.i==='')S.cur=S.cards.push(c)-1;else S.cards[+f.dataset.i]=c;
-  persist();render();
+  if(!persist())return alert('Stockage plein : utilise une photo ou un GIF plus léger.');
+  render();$('#ed').close();
 });
 
 /* ===== 5. Scan (BarcodeDetector : Chrome Android) ===== */
@@ -118,18 +135,20 @@ $('#barcodePhoto').onchange=async e=>{
 };
 $('#profilePhoto').onchange=async e=>{
   const file=e.target.files[0];if(!file)return;
-  try{
+  if(file.size>2*1024*1024){e.target.value='';return alert('Choisis une photo ou un GIF de moins de 2 Mo.')}
+  profilePhotoPending=(async()=>{
     const photo=await resizeProfilePhoto(file);
     f.dataset.photo=photo;
     updatePhotoPreview(photo);
-  }catch(error){alert(error.message||'Image illisible.')}
+  })();
+  try{await profilePhotoPending}catch(error){alert(error.message||'Image illisible.')}
 };
 
 /* ===== 6. Événements, installation, hors-ligne ===== */
 let ip;
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
-  ({add:()=>openEd(),edit:()=>openEd(S.cur),tab:()=>{S.cur=+b.dataset.i;persist();render()},full:openFS,close:closeFS,scan,sx:stopScan,removePhoto:()=>{f.dataset.photo='';updatePhotoPreview('')},
+  ({add:()=>openEd(),edit:()=>openEd(S.cur),tab:()=>{S.cur=+b.dataset.i;persist();render()},full:openFS,close:closeFS,scan,sx:stopScan,removePhoto:()=>{profilePhotoPending=Promise.resolve();f.dataset.photo='';updatePhotoPreview('')},
     del:()=>{if(confirm('Supprimer cette carte ?')){S.cards.splice(+f.dataset.i,1);S.cur=0;persist();$('#ed').close();render()}},
     inst:()=>ip?.prompt()})[b.dataset.a]?.();
 });
