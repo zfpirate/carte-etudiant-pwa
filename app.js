@@ -38,7 +38,7 @@ const bcHTML=c=>{try{return svg(c.type,c.code)}catch(e){return '<p class="err">'
 function render(){
   const c=S.cards[S.cur];
   $('#tabs').innerHTML=S.cards.length>1?S.cards.map((k,i)=>`<button data-a="tab" data-i="${i}" class="${i===S.cur?'on':''}">${esc(k.school||'Carte')}</button>`).join(''):'';
-  $('#main').innerHTML=c?`<article class="card" style="background:linear-gradient(135deg,${COL[c.col]||COL[0]})"><i class="shine"></i><div class="top"><b>${esc(c.school)}</b><span>${esc(c.profile||'Étudiant')}</span></div><div><h2>${esc(c.nom)}</h2><p>${esc([c.year,c.section].filter(Boolean).join(' · '))}</p></div><small>${c.num?'N° '+esc(c.num):'&nbsp;'}</small></article><button class="bc" data-a="full">${bcHTML(c)}<span>${esc(c.num||c.code)}</span><em>Touchez pour agrandir</em></button><button class="ghost" data-a="edit">Modifier la carte</button>`
+  $('#main').innerHTML=c?`<article class="card" style="background:linear-gradient(135deg,${COL[c.col]||COL[0]})"><i class="shine"></i><div class="top"><b>${esc(c.school)}</b><span>${esc(c.profile||'Étudiant')}</span></div><div class="identity">${c.photo?`<img class="profile-photo" src="${esc(c.photo)}" alt="Photo de profil">`:''}<div><h2>${esc(c.nom)}</h2><p>${esc([c.year,c.section].filter(Boolean).join(' · '))}</p></div></div><small>${c.num?'N° '+esc(c.num):'&nbsp;'}</small></article><button class="bc" data-a="full">${bcHTML(c)}<span>${esc(c.num||c.code)}</span><em>Touchez pour agrandir</em></button><button class="ghost" data-a="edit">Modifier la carte</button>`
   :`<div class="empty"><h2>Aucune carte</h2><p>Scanne ta carte ou saisis son code-barres.</p><button data-a="add">Ajouter ma carte</button></div>`;
 }
 
@@ -64,11 +64,28 @@ function openEd(i){
   const c=i==null?{year:year(),type:'codabar',col:0}:S.cards[i];
   f.dataset.i=i??'';$('#et').textContent=i==null?'Nouvelle carte':'Modifier la carte';
   FIELDS.forEach(k=>f[k].value=c[k]??'');f.col.value=c.col??0;
+  f.dataset.photo=c.photo||'';updatePhotoPreview(c.photo||'');
   $('#dl').hidden=i==null;$('#ed').showModal();
+}
+function updatePhotoPreview(photo){
+  const preview=$('#profilePhotoPreview');
+  preview.src=photo;preview.classList.toggle('visible',!!photo);
+  $('#profilePhoto').value='';
+}
+async function resizeProfilePhoto(file){
+  if(!file.type.startsWith('image/'))throw Error('Choisis une image.');
+  const bitmap=await createImageBitmap(file);
+  const size=512,scale=Math.min(size/bitmap.width,size/bitmap.height,1);
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+  canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);
+  return canvas.toDataURL('image/jpeg',.82);
 }
 f.addEventListener('submit',e=>{
   if(e.submitter?.value!=='ok')return;
   const c={};FIELDS.forEach(k=>c[k]=f[k].value.trim());c.col=+f.col.value;
+  c.photo=f.dataset.photo||'';
   try{elems(c.type,c.code)}catch(x){e.preventDefault();return alert(x.message)}
   if(f.dataset.i==='')S.cur=S.cards.push(c)-1;else S.cards[+f.dataset.i]=c;
   persist();render();
@@ -87,16 +104,24 @@ async function scan(){
   const v=$('#v');v.srcObject=st;await v.play();$('#sc').showModal();
   (async()=>{while(st){try{const r=await d.detect(v);if(r[0])return found(r[0])}catch{}await new Promise(r=>setTimeout(r,150))}})();
 }
-$('#ph').onchange=async e=>{
+$('#barcodePhoto').onchange=async e=>{
   const file=e.target.files[0];e.target.value='';if(!file||!canScan())return;
   try{const r=await new BarcodeDetector().detect(await createImageBitmap(file));r[0]?found(r[0]):alert('Aucun code détecté. Cadre le code-barres de plus près, bien net.')}catch{alert('Image illisible.')}
+};
+$('#profilePhoto').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  try{
+    const photo=await resizeProfilePhoto(file);
+    f.dataset.photo=photo;
+    updatePhotoPreview(photo);
+  }catch(error){alert(error.message||'Image illisible.')}
 };
 
 /* ===== 6. Événements, installation, hors-ligne ===== */
 let ip;
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
-  ({add:()=>openEd(),edit:()=>openEd(S.cur),tab:()=>{S.cur=+b.dataset.i;persist();render()},full:openFS,close:closeFS,scan,sx:stopScan,
+  ({add:()=>openEd(),edit:()=>openEd(S.cur),tab:()=>{S.cur=+b.dataset.i;persist();render()},full:openFS,close:closeFS,scan,sx:stopScan,removePhoto:()=>{f.dataset.photo='';updatePhotoPreview('')},
     del:()=>{if(confirm('Supprimer cette carte ?')){S.cards.splice(+f.dataset.i,1);S.cur=0;persist();$('#ed').close();render()}},
     inst:()=>ip?.prompt()})[b.dataset.a]?.();
 });
