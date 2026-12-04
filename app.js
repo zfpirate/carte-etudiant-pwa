@@ -74,6 +74,14 @@ function updatePhotoPreview(photo){
 }
 async function resizeProfilePhoto(file){
   if(!file.type.startsWith('image/'))throw Error('Choisis une image.');
+  if(file.type==='image/gif'){
+    return new Promise((resolve,reject)=>{
+      const reader=new FileReader();
+      reader.onload=()=>resolve(reader.result);
+      reader.onerror=()=>reject(Error('GIF illisible.'));
+      reader.readAsDataURL(file);
+    });
+  }
   const bitmap=await createImageBitmap(file);
   const size=512,scale=Math.min(size/bitmap.width,size/bitmap.height,1);
   const canvas=document.createElement('canvas');
