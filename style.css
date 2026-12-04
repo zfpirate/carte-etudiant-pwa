@@ -1,0 +1,53 @@
+:root{color-scheme:dark}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{font:16px system-ui,sans-serif;color:#fff;min-height:100dvh;background:radial-gradient(120% 70% at 50% 0,#1c2550,#0b1020);padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+button{font:inherit;color:inherit;border:0;cursor:pointer;transition:transform .15s}
+button:active{transform:scale(.95)}
+header{display:flex;justify-content:space-between;align-items:center;max-width:440px;margin:0 auto;padding:16px 0}
+#add{width:42px;height:42px;border-radius:50%;background:#ffffff22;font-size:1.6rem}
+#tabs{display:flex;gap:8px;overflow-x:auto;max-width:440px;margin:0 auto 8px}
+#tabs button{padding:8px 14px;border-radius:99px;background:#ffffff18;white-space:nowrap}
+#tabs .on{background:#fff;color:#000}
+main{max-width:440px;margin:0 auto;perspective:900px}
+.card{position:relative;overflow:hidden;aspect-ratio:1.586;border-radius:22px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 24px 48px #0009;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s;animation:in .7s cubic-bezier(.2,.8,.2,1) both}
+.top{display:flex;justify-content:space-between;gap:10px}
+.top span{opacity:.8;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em}
+.card h2{font-size:1.35rem}
+.card p,.card small{opacity:.85}
+.shine{position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#ffffff40 50%,transparent 65%);transform:translateX(-120%);animation:sh 4s 1s ease-in-out infinite;pointer-events:none}
+.bc{display:block;width:100%;margin:18px 0 8px;padding:14px;border-radius:18px;background:#fff;color:#000;text-align:center;animation:in .8s .15s both}
+.bc svg,#fb svg{display:block;width:100%;height:100%}
+.bc svg{height:90px}
+.bc span{display:block;margin-top:8px;font:600 1rem ui-monospace,monospace;letter-spacing:.12em}
+.bc em{font-size:.75rem;color:#667;font-style:normal}
+.ghost{display:block;margin:8px auto;padding:10px 18px;border-radius:99px;background:#ffffff18}
+.empty{text-align:center;padding:70px 0}.empty p{margin:8px 0 18px;color:#8b94b3}
+.empty button,.foot button,.pri{padding:12px 20px;border-radius:99px;background:#6366f1}
+.foot{max-width:440px;margin:24px auto;font-size:.8rem;color:#8b94b3;text-align:center}
+.err{color:#d00;font-size:.85rem}
+#fs{position:fixed;inset:0;z-index:9;background:#fff;color:#000;display:grid;place-content:center;justify-items:center;gap:14px;opacity:0;transform:scale(.92);transition:.25s}
+#fs.on{opacity:1;transform:none}
+#fs[hidden]{display:none}
+#fb{width:min(96vw,900px);height:min(46vh,380px)}
+#fs>button{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;width:44px;height:44px;border-radius:50%;background:#0001;font-size:1.3rem;color:#000}
+#ft{font:600 1.7rem ui-monospace,monospace;letter-spacing:.12em}
+#fs small{color:#555}
+dialog{border:0;border-radius:22px;background:#151b2e;color:#fff;width:min(92vw,420px);padding:18px;max-height:92dvh}
+dialog[open]{animation:in .3s}
+dialog::backdrop{background:#000b;backdrop-filter:blur(4px)}
+dialog h3{margin-bottom:10px}
+input,select{display:block;width:100%;margin:6px 0;padding:12px;border-radius:12px;border:1px solid #2a3350;background:#0b1020;color:#fff;font:inherit}
+.two{display:flex;gap:8px}.two>*{flex:1;padding:12px;border-radius:12px;background:#ffffff18;text-align:center;cursor:pointer}
+.sw{display:flex;gap:10px;margin:10px 0}
+.sw label{width:34px;height:34px;border-radius:50%;cursor:pointer}
+.sw label:has(:checked){outline:3px solid #fff;outline-offset:2px}
+.sw input{display:none}
+menu{display:flex;gap:8px;padding:0;margin-top:12px}
+menu button{flex:1;padding:12px;border-radius:12px;background:#ffffff18}
+menu .pri{background:#6366f1}
+#sc video{width:100%;border-radius:14px;background:#000}
+#sc p{margin:10px 0;text-align:center;color:#8b94b3}
+#sc button{display:block;margin:auto;padding:10px 20px;border-radius:99px;background:#ffffff18}
+@keyframes in{from{opacity:0;transform:translateY(30px) scale(.94)}}
+@keyframes sh{to{transform:translateX(120%)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ma carte étudiante</title>
+<meta name="theme-color" content="#0b1020">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Carte">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<header><h1>Ma carte</h1><button id="add" data-a="add" aria-label="Ajouter une carte">+</button></header>
+<nav id="tabs"></nav><main id="main"></main>
+<p class="foot" id="inst">Installer : Android → menu ⋮ « Installer l’app » · iPhone → Partager → « Sur l’écran d’accueil »</p>
+<div id="fs" hidden><button data-a="close" aria-label="Fermer">✕</button><div id="fb"></div><p id="ft"></p><small>☀️ Monte la luminosité au maximum</small></div>
+<dialog id="ed"><form id="f" method="dialog">
+<h3 id="et"></h3>
+<div class="two"><button type="button" data-a="scan">📷 Scanner</button><label>🖼️ Photo<input type="file" id="ph" accept="image/*" hidden></label></div>
+<input name="school" placeholder="Établissement" required>
+<input name="nom" placeholder="Nom et prénom" required>
+<input name="profile" placeholder="Profil (Étudiant, Doctorant…)">
+<input name="section" placeholder="Filière / classe">
+<input name="year" placeholder="Année">
+<input name="num" placeholder="N° étudiant (affiché)">
+<input name="code" placeholder="Valeur du code-barres" required autocapitalize="characters">
+<select name="type"><option value="codabar">Codabar</option><option value="code39">Code 39</option><option value="code128">Code 128</option></select>
+<div class="sw" id="sw"></div>
+<menu><button type="button" id="dl" data-a="del">Supprimer</button><button value="cancel" formnovalidate>Annuler</button><button value="ok" class="pri">Enregistrer</button></menu>
+</form></dialog>
+<dialog id="sc"><video id="v" playsinline muted></video><p>Vise le code-barres de ta carte, bien net</p><button data-a="sx">Fermer</button></dialog>
+<script src="app.js"></script></body></html>

@@ -1,0 +1,3 @@
+{"name":"Ma carte étudiante","short_name":"Carte","id":"./","start_url":"./?open=full","scope":"./","display":"standalone","background_color":"#0b1020","theme_color":"#0b1020","lang":"fr",
+"icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icons/icon-maskable.png","sizes":"512x512","type":"image/png","purpose":"maskable"}],
+"shortcuts":[{"name":"Code-barres plein écran","short_name":"Code-barres","url":"./?open=full","icons":[{"src":"icons/icon-192.png","sizes":"192x192"}]},{"name":"Ma carte","short_name":"Carte","url":"./","icons":[{"src":"icons/icon-192.png","sizes":"192x192"}]}]}
