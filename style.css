@@ -34,7 +34,7 @@ main{max-width:440px;margin:0 auto;perspective:900px}
 #fb{width:min(96vw,900px);height:min(46vh,380px)}
 #fs>button{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;width:44px;height:44px;border-radius:50%;background:#0001;font-size:1.3rem;color:#000}
 #ft{font:600 1.7rem ui-monospace,monospace;letter-spacing:.12em}
-#fs small{color:#555}
+#brightness-help{max-width:min(90vw,540px);padding:10px 14px;border-radius:12px;background:#f1f3f5;color:#333;text-align:center;font-size:.9rem;line-height:1.45}
 dialog{border:0;border-radius:22px;background:#151b2e;color:#fff;width:min(92vw,420px);padding:18px;max-height:92dvh}
 dialog[open]{animation:in .3s}
 dialog::backdrop{background:#000b;backdrop-filter:blur(4px)}
